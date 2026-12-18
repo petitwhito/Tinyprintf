@@ -1,6 +1,7 @@
 #include <criterion/criterion.h>
 #include <criterion/redirect.h>
 #include "../src/tinyprintf.h"
+#include <limits.h>
 #include <stdio.h>
 
 Test(Basic, first)
@@ -91,4 +92,22 @@ Test(Basic, eleven)
     tinyprintf("%d is Great !", 0);
     fflush(stdout);
     cr_expect_stdout_eq_str("0 is Great !");
+}
+
+Test(Basic, int_min)
+{
+    cr_redirect_stdout();
+    int printed = tinyprintf("%d", INT_MIN);
+    fflush(stdout);
+    cr_expect_stdout_eq_str("-2147483648");
+    cr_expect_eq(printed, 11, "Expected %d got %d", 11, printed);
+}
+
+Test(Basic, int_max)
+{
+    cr_redirect_stdout();
+    int printed = tinyprintf("[%d]", INT_MAX);
+    fflush(stdout);
+    cr_expect_stdout_eq_str("[2147483647]");
+    cr_expect_eq(printed, 12, "Expected %d got %d", 12, printed);
 }

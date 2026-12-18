@@ -30,20 +30,26 @@ char *my_itoa_base(int n, char *s, const char *base)
     }
     int i = 0;
     int sign = 0;
+    unsigned int magnitude;
     if (n < 0)
     {
         s[0] = '-';
         i++;
         sign = 1;
-        n = -n;
+        /* -(n + 1) + 1 stays representable even for INT_MIN, unlike -n. */
+        magnitude = (unsigned int)(-(n + 1)) + 1u;
+    }
+    else
+    {
+        magnitude = (unsigned int)n;
     }
     int lbase = lenbase(base);
-    while (n != 0)
+    while (magnitude != 0)
     {
-        int r = n % lbase;
+        unsigned int r = magnitude % (unsigned int)lbase;
         s[i] = base[r];
         i++;
-        n = n / lbase;
+        magnitude = magnitude / (unsigned int)lbase;
     }
 
     int j = i - 1;

@@ -92,3 +92,30 @@ Test(Basic, eleven)
     fflush(stdout);
     cr_expect_stdout_eq_str("0 is Great !");
 }
+
+Test(Basic, trailing_percent)
+{
+    cr_redirect_stdout();
+    int ret = tinyprintf("abc%");
+    fflush(stdout);
+    cr_expect_stdout_eq_str("abc%");
+    cr_expect_eq(ret, 4, "Expected 4 got %d", ret);
+}
+
+Test(Basic, lone_percent)
+{
+    cr_redirect_stdout();
+    int ret = tinyprintf("%");
+    fflush(stdout);
+    cr_expect_stdout_eq_str("%");
+    cr_expect_eq(ret, 1, "Expected 1 got %d", ret);
+}
+
+Test(Basic, unsigned_max)
+{
+    cr_redirect_stdout();
+    int ret = tinyprintf("%x %u %o", 4294967295u, 4294967295u, 4294967295u);
+    fflush(stdout);
+    cr_expect_stdout_eq_str("ffffffff 4294967295 37777777777");
+    cr_expect_eq(ret, 31, "Expected 31 got %d", ret);
+}

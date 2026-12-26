@@ -79,10 +79,10 @@ char *my_itoa_base_unsigned(unsigned n, char *s, const char *base)
     }
     int i = 0;
     int sign = 0;
-    int lbase = lenbase(base);
+    unsigned lbase = (unsigned)lenbase(base);
     while (n != 0)
     {
-        int r = n % lbase;
+        unsigned r = n % lbase;
         s[i] = base[r];
         i++;
         n = n / lbase;
@@ -126,7 +126,7 @@ static int case_d(int res, int count)
     return count;
 }
 
-static int case_x(int res, int count)
+static int case_x(unsigned res, int count)
 {
     char *str = malloc(sizeof(char) * 100000);
     str = my_itoa_base_unsigned(res, str, "0123456789abcdef");
@@ -139,7 +139,7 @@ static int case_x(int res, int count)
     return count;
 }
 
-static int case_o(int res, int count)
+static int case_o(unsigned res, int count)
 {
     char *str = malloc(sizeof(char) * 100000);
     str = my_itoa_base_unsigned(res, str, "01234567");
@@ -152,7 +152,7 @@ static int case_o(int res, int count)
     return count;
 }
 
-static int case_u(int res, int count)
+static int case_u(unsigned res, int count)
 {
     char *str = malloc(sizeof(char) * 100000);
     str = my_itoa_base_unsigned(res, str, "0123456789");
@@ -213,6 +213,7 @@ int tinyprintf(const char *format, ...)
         {
             next = 0;
             int res;
+            unsigned ures;
             char c;
             char *str;
             switch (format[i])
@@ -222,16 +223,16 @@ int tinyprintf(const char *format, ...)
                 count = case_d(res, count);
                 break;
             case 'x':
-                res = va_arg(ap, unsigned);
-                count = case_x(res, count);
+                ures = va_arg(ap, unsigned);
+                count = case_x(ures, count);
                 break;
             case 'o':
-                res = va_arg(ap, unsigned);
-                count = case_o(res, count);
+                ures = va_arg(ap, unsigned);
+                count = case_o(ures, count);
                 break;
             case 'u':
-                res = va_arg(ap, unsigned);
-                count = case_u(res, count);
+                ures = va_arg(ap, unsigned);
+                count = case_u(ures, count);
                 break;
             case 's':
                 str = va_arg(ap, char *);
@@ -252,6 +253,15 @@ int tinyprintf(const char *format, ...)
                 putchar(format[i]);
             }
         }
+    }
+
+    /* A trailing '%' has no conversion specifier: print it literally,
+    ** like an unknown specifier ("%t" prints "%t"), instead of
+    ** silently dropping it. */
+    if (next)
+    {
+        putchar('%');
+        count++;
     }
 
     va_end(ap);
